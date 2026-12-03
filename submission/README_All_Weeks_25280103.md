@@ -20,6 +20,16 @@ This archive contains the complete project in separate Week 1, Week 2, and Week 
 - `Final_Paper/` — the publication-style LaTeX source, bibliography, and compiled PDF.
 - `Week3/reports/` — Week 3 hardware and advancement reports.
 
+Separate package archives are also provided:
+
+- `25280103_Week1_Submission.zip`
+- `25280103_Week1_Advancement_Submission.zip`
+- `25280103_Week2_Submission.zip`
+- `25280103_Week2_Advancement_Submission.zip`
+- `25280103_Week3_Submission.zip`
+- `25280103_Week3_Advancement_Submission.zip`
+- `25280103_Complete_Classical_VQC_Study.zip`
+
 The Week 2 advancement uses additional classical features, input-scale spectral diagnostics, a quantum-fidelity-kernel classifier, and Qiskit Aer zero-noise extrapolation. The Week 3 advancement contains the cross-week IBM Quantum validation plan and platform evidence. IBM credentials are not included.
 
 All notebooks were executed before packaging. Week 2 advancement and Week 3 advancement execution status files record their completion state and limitations explicitly.
