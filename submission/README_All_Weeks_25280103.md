@@ -16,6 +16,7 @@ This archive contains the complete project in separate Week 1, Week 2, and Week 
 - `Week2/reports/` — Week 2 results draft, advancement report, and presentation guide.
 - `Week3/notebooks/` — Week 3 IBM evaluation and Week 3 advancement notebooks.
 - `Week3/results/` — Week 3 hardware and advancement outputs.
+- `Complete_Classical_VQC_Study/` — the high-volume three-classical-model and 120-model VQC structure/encoding study.
 - `Week3/reports/` — Week 3 hardware and advancement reports.
 
 The Week 2 advancement uses additional classical features, input-scale spectral diagnostics, a quantum-fidelity-kernel classifier, and Qiskit Aer zero-noise extrapolation. The Week 3 advancement contains the cross-week IBM Quantum validation plan and platform evidence. IBM credentials are not included.
