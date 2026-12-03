@@ -1,0 +1,364 @@
+% Final paper for Project 9
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,margin=1in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{titlesec}
+\usepackage{abstract}
+\usepackage{lastpage}
+
+\definecolor{navy}{HTML}{123B5D}
+\definecolor{teal}{HTML}{1E6B78}
+\definecolor{lightblue}{HTML}{EAF4F8}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=teal,urlcolor=teal,pdftitle={Data Re-uploading and the Fourier Spectrum of QNNs},pdfauthor={Rana Muhammad Hamza}}
+\graphicspath{{../outputs/classical_vqc_complete/figures/}{../outputs/week1Advancement/figures/}{../outputs/week2/figures/}{../outputs/week3/figures/}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\textit{Data re-uploading and the Fourier spectrum of QNNs}}
+\rhead{25280103}
+\cfoot{\thepage\ of \pageref{LastPage}}
+\titleformat{\section}{\large\bfseries\color{navy}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{teal}}{\thesubsection}{0.7em}{}
+\setlist{nosep,leftmargin=*}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+
+\title{\textbf{Data Re-uploading and the Fourier Spectrum of Quantum Neural Networks}\\
+\large A multi-week simulator, architecture, noise, and IBM Quantum validation study}
+\author{Rana Muhammad Hamza\\Roll number: 25280103\\Project 9}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Data re-uploading provides a direct way to increase the expressive frequency content of compact variational quantum models. This paper presents a reproducible study of that mechanism across one- and two-dimensional regression, spiral classification, noise simulation, circuit ablations, and a hardware execution. The study combines classical Fourier and neural baselines with one- and two-qubit variational quantum circuits (VQCs). The final architecture sweep trains 120 VQCs spanning four encoding schemes, three circuit structures, and 1--10 data-re-uploading layers, together with a 14-condition gate ablation. On the high-volume common target, a harmonic-8 Fourier ridge model obtains test MSE $8.33\times 10^{-24}$, while the best VQC is the 10-layer amplitude-style, strongly-entangling model with test MSE $0.0421$ on the bounded VQC subset. The Week 3 IBM evaluation of a frozen one-qubit L=3 model gives hardware MSE $8.39\times10^{-4}$ over 64 inputs and 65,536 shots. The results show that encoding choice and accessible Fourier structure dominate performance on periodic targets; deeper circuits help only when the encoding and trainability remain compatible. All quantum results are simulator or hardware-validation results, and no quantum-advantage claim is made.
+\end{abstract}
+
+\textbf{Keywords:} quantum neural network; variational quantum circuit; data re-uploading; Fourier spectrum; quantum machine learning; noise; IBM Quantum
+
+\section{Introduction}
+Variational quantum models map classical data to measured expectation values through a parametrized circuit. Their usefulness depends on three coupled design choices: how data are encoded, how often the encoding is repeated, and how trainable gates and entanglers are arranged. Data re-uploading makes these choices explicit by injecting the input at multiple circuit locations.
+
+This paper consolidates the complete Project 9 study. Week 1 establishes one-qubit one-dimensional regression and Fourier diagnostics. Week 2 extends the analysis to serial and parallel two-dimensional encodings, spiral classification, noise, and ablations. Week 3 evaluates a frozen model on IBM Quantum hardware and records the hardware-to-simulator comparison. A final high-capacity study adds three classical models and a systematic VQC sweep over encoding schemes, structures, gate families, and layers one through ten.
+
+The work is guided by the data re-uploading classifier of Pérez-Salinas et al.~\cite{PerezSalinas2020} and the Fourier analysis of data encoding by Schuld, Sweke, and Meyer~\cite{Schuld2021}. The main research question is:
+
+\begin{quote}
+How do encoding repetitions, gate structure, and layer count determine the frequencies and predictive performance accessible to a QNN, and how do those choices compare with classical models and hardware execution?
+\end{quote}
+
+\section{Related work and theoretical framing}
+Pérez-Salinas et al.~\cite{PerezSalinas2020} show that repeated data injection can make a compact quantum classifier expressive by alternating data-dependent gates with trainable processing. Schuld et al.~\cite{Schuld2021} formalize a complementary view: a quantum model can be written as a partial Fourier series in the input, and the encoding gates determine the available frequency set. Repeating an encoding gate can enlarge the accessible spectrum, but a larger nominal spectrum does not guarantee that optimization will learn useful coefficients.
+
+This study treats Fourier support and predictive error as separate measurements. A circuit may have access to a mode while assigning it negligible amplitude. Conversely, a classical Fourier model can fit the known target almost exactly when its basis contains the target frequencies. We therefore report both model error and spectral diagnostics.
+
+\section{Problem definition and hypotheses}
+The primary regression target is a periodic two-dimensional function,
+\begin{align}
+f(x_1,x_2) ={}& 0.24\sin x_1 + 0.20\cos(2x_2) + 0.16\sin(x_1-x_2) \nonumber\\
+&+0.14\cos(3x_1+2x_2)+0.12\sin(2x_1-x_2) \nonumber\\
+&+0.08\cos(4x_2)+0.06\sin(3x_1-2x_2),
+\end{align}
+with $(x_1,x_2)\in[-\pi,\pi)^2$. Earlier Week 1 experiments also use the one-dimensional target $0.5\cos x+0.3\sin(2x)+0.2\cos(3x)$, while Week 2 includes the original two-dimensional target and a balanced two-spiral classification task.
+
+We test four hypotheses:
+\begin{enumerate}
+\item Re-uploading more layers increases accessible frequency structure, but optimization and gate layout determine whether that capacity is used.
+\item Parallel two-qubit encoding is more effective than serial one-qubit encoding for the two-dimensional target at matched depth.
+\item Classical bases that encode the known periodic structure will outperform generic high-capacity models on this controlled target.
+\item Finite-shot noise and gate errors perturb fitted curves; simple extrapolation can diagnose, but not guarantee, mitigation.
+\end{enumerate}
+
+\section{Experimental design}
+\subsection{Data and reproducibility}
+The final common dataset contains 20,000 training examples and 5,000 held-out test examples. The VQC sweep uses deterministic 512-example training and 512-example test subsets drawn from the same distribution to keep the 120-model parameter-shift experiment reproducible. All random seeds, model settings, arrays, and predictions are written to the repository output folders.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth]{common_data_and_target.png}
+\caption{Common high-volume two-dimensional data distribution and target surface used by the final classical/VQC study.}
+\label{fig:data}
+\end{figure}
+
+\subsection{Classical baselines}
+The classical comparison includes:
+\begin{itemize}
+\item a harmonic-8 Fourier ridge model with 289 coefficients;
+\item a deep MLP with hidden widths 256, 128, and 64 (41,985 trainable parameters);
+\item a random forest with 120 trees and maximum depth 18 (tree-node count reported as the model-size proxy).
+\end{itemize}
+All models use the same 20,000/5,000 split and are evaluated with MSE, MAE, and $R^2$.
+
+\subsection{Quantum circuit families}
+The statevector VQC engine implements RX, RY, RZ, H, X, Y, Z, S, T, SX, CX, CZ, and SWAP. The four encodings are RX/RZ angle encoding, RY/RY angle encoding, phase encoding with Hadamard gates, and an amplitude-style two-feature map. The three structures are hardware-efficient, strongly-entangling, and phase-heavy. Every layer begins with data encoding; therefore $L$ is both circuit depth index and number of data re-uploading repetitions.
+
+Trainable parameters are optimized with Adam and parameter-shift gradients. The full sweep contains $4\times3\times10=120$ VQCs. A gate-ablation study inserts each supported gate into a 3-layer hardware-efficient circuit and evaluates the same held-out data.
+
+\subsection{Noise and hardware protocol}
+Week 2 uses Qiskit Aer depolarizing noise at probabilities $p\in\{0,0.001,0.005,0.01\}$, 1,024 shots per point, five repeats, and both serial and parallel layouts. The final study additionally applies linear zero-noise extrapolation to 0.5x, 1x, and 2x noise scales.
+
+Week 3 freezes the Week 1 one-qubit L=3 model (seed 3) and evaluates 64 periodic inputs with 1,024 shots per circuit on IBM backend \texttt{ibm\_marrakesh}. The hardware job contains 65,536 shots. A separate advancement workload also completed 256 regression/layout circuits at 512 shots per circuit; its raw results could not be recovered after the runtime credential was rejected, so no unsupported metrics are reported for that workload.
+
+\section{Week 1: one-dimensional Fourier evidence}
+Week 1 compares one-qubit re-uploading circuits across layer counts and initialization seeds. The advancement adds a higher-harmonic target and finite-shot/gate-axis checks. Table~\ref{tab:w1} shows selected results.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Selected Week 1 advancement layer results. MSE is evaluated on the dense periodic grid.}
+\label{tab:w1}
+\begin{tabularx}{\textwidth}{lrrrr}
+\toprule
+Target & L & Parameters & QNN MSE & Fourier KL MSE \\
+\midrule
+week1 original & 1 & 2 & 0.0659 & 0.0659 \\
+week1 original & 3 & 6 & 0.0150 & 2.7608e-31 \\
+week1 original & 6 & 12 & 0.0014 & 5.9417e-31 \\
+high harmonic & 1 & 2 & 0.0513 & 0.0513 \\
+high harmonic & 3 & 6 & 0.0813 & 0.0554 \\
+high harmonic & 6 & 12 & 0.0100 & 1.5750e-31 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{advancement_layer_sweep.png}
+\caption{Week 1 advancement layer sweep for the original and higher-harmonic targets.}
+\label{fig:w1}
+\end{figure}
+
+The results support the frequency-accessibility picture but also show an optimization effect: deeper circuits can lower MSE, yet seed spread grows for some depths. A zero count of out-of-band modes is a support check, not evidence that all in-band modes are learned with the correct amplitudes.
+
+\section{Week 2: two-dimensional layouts, classification, and noise}
+Parallel encoding consistently improves the two-dimensional regression error relative to serial encoding at the same layer count. Table~\ref{tab:w2} reports representative depths and the mixed-mode Fourier amplitude.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Selected Week 2 two-dimensional regression results for serial and parallel encodings.}
+\label{tab:w2}
+\begin{tabularx}{\textwidth}{lrrrr}
+\toprule
+Layout & L & Parameters & Grid MSE & Mixed-mode amplitude \\
+\midrule
+serial & 1 & 2 & 0.4203 & 0.4997 \\
+serial & 3 & 6 & 0.1716 & 0.2867 \\
+serial & 6 & 12 & 0.1562 & 0.2449 \\
+parallel & 1 & 2 & 0.1702 & 2.0841e-18 \\
+parallel & 3 & 6 & 0.1586 & 0.2364 \\
+parallel & 6 & 12 & 0.0673 & 0.1766 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\textwidth]{week2_2d_layer_sweep.png}
+\caption{Week 2 two-dimensional layer sweep for serial and parallel encodings.}
+\label{fig:w2}
+\end{figure}
+
+For the spiral task, the Fourier logistic baseline is stronger than the small QNN and parameter-matched MLP in the saved five-fold simulator study (Table~\ref{tab:spiral}). This is expected for a small synthetic dataset whose decision boundary is not necessarily aligned with the selected variational ansatz.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Five-fold two-spiral classification results from the Week 2 simulator study.}
+\label{tab:spiral}
+\begin{tabularx}{\textwidth}{lrrrr}
+\toprule
+Model & Parameters & Accuracy & SD & Macro-F1 \\
+\midrule
+2-qubit re-uploading QNN L=3 & 6 & 0.519 & 0.057 & 0.519 \\
+Fourier logistic |k\_j|<=4 & 81 & 0.611 & 0.031 & 0.611 \\
+MLP 2-1-1 (parameter matched) & 5 & 0.533 & 0.042 & 0.481 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The depolarizing study shows layout-dependent sensitivity (Table~\ref{tab:noise}). These values are simulator finite-shot results, not hardware calibration data.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Selected depolarizing-noise results from the Week 2 Aer experiment.}
+\label{tab:noise}
+\begin{tabularx}{\textwidth}{llrr}
+\toprule
+Layout & p & MSE to target & MSE to noiseless \\
+\midrule
+serial & 0 & 0.3053 & 7.4930e-04 \\
+serial & 0.005 & 0.2837 & 0.0016 \\
+serial & 0.010 & 0.2668 & 0.0037 \\
+parallel & 0 & 0.1682 & 9.5359e-04 \\
+parallel & 0.005 & 0.1683 & 0.0011 \\
+parallel & 0.010 & 0.1664 & 0.0015 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Final high-capacity classical and VQC study}
+\subsection{Classical results}
+The high-order Fourier model nearly interpolates the controlled periodic target because its basis contains the target frequencies. The random forest and deep MLP are strong generic approximators but incur larger error. The complete metrics are in Table~\ref{tab:classical}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{High-capacity classical models trained on 20,000 examples and evaluated on 5,000 held-out examples.}
+\label{tab:classical}
+\begin{tabularx}{\textwidth}{lrrrr}
+\toprule
+Model & Size & Test MSE & Test MAE & R$^2$ \\
+\midrule
+high\_order\_fourier\_ridge & 289 & 8.3293e-24 & 2.2848e-12 & 1.000 \\
+random\_forest\_120x\_depth18 & 1,185,496 & 7.0861e-05 & 0.0060 & 0.999 \\
+deep\_mlp\_256\_128\_64 & 41,985 & 9.0440e-05 & 0.0060 & 0.999 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{VQC sweep results}
+The best configuration per encoding is shown in Table~\ref{tab:encoding}; the best configuration per structure is shown in Table~\ref{tab:structure}. The best overall VQC is the 10-layer amplitude-style, strongly-entangling model with test MSE 0.0421 and $R^2=0.435$ on the bounded VQC test subset.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Best VQC configuration for each encoding scheme in the 120-model sweep.}
+\label{tab:encoding}
+\begin{tabularx}{\textwidth}{llrrrr}
+\toprule
+Encoding & Structure & L & Parameters & Test MSE & R$^2$ \\
+\midrule
+amplitude\_style & strongly\_entangling & 10 & 60 & 0.0421 & 0.435 \\
+phase\_h & strongly\_entangling & 5 & 30 & 0.0754 & -0.014 \\
+ry\_ry & strongly\_entangling & 8 & 48 & 0.1041 & -0.399 \\
+rx\_rz & strongly\_entangling & 7 & 42 & 0.1143 & -0.536 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Best VQC configuration for each circuit structure.}
+\label{tab:structure}
+\begin{tabularx}{\textwidth}{llrrr}
+\toprule
+Structure & Encoding & L & Test MSE & R$^2$ \\
+\midrule
+strongly\_entangling & amplitude\_style & 10 & 0.0421 & 0.435 \\
+hardware\_efficient & amplitude\_style & 9 & 0.0696 & 0.064 \\
+phase\_heavy & amplitude\_style & 10 & 0.1025 & -0.377 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{final_model_comparison.png}
+\caption{Layer effect, best-structure heatmap, and final classical versus best-VQC comparison.}
+\label{fig:final}
+\end{figure}
+
+The VQC curves show non-monotonic depth effects. Increasing layers increases trainable parameters and available re-uploading repetitions, but it also changes optimization geometry and the effective spectrum. The best encoding and structure are therefore data-dependent rather than determined by depth alone.
+
+\subsection{Gate ablation}
+The gate library is broad, but the ablation isolates the effect of inserting one fixed gate family at three layers. Hadamard insertion is the strongest condition in this run; phase gates and entanglers vary substantially. The complete table is stored in the output folder, with representative rows in Table~\ref{tab:gates}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Gate-ablation results for the best eight inserted gates at three hardware-efficient re-uploading layers.}
+\label{tab:gates}
+\begin{tabularx}{\textwidth}{lrr}
+\toprule
+Inserted gate & Test MSE & R$^2$ \\
+\midrule
+h & 0.0985 & -0.324 \\
+s & 0.1948 & -1.618 \\
+ry & 0.1970 & -1.647 \\
+t & 0.2214 & -1.976 \\
+none & 0.2220 & -1.984 \\
+cz & 0.2264 & -2.042 \\
+z & 0.2346 & -2.153 \\
+x & 0.2708 & -2.640 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{vqc_gate_ablation.png}
+\caption{Gate-family ablation at three hardware-efficient re-uploading layers.}
+\label{fig:gates}
+\end{figure}
+
+\section{Week 3 IBM Quantum validation}
+The frozen one-qubit L=3 model provides a direct hardware comparison without retraining on the device. Table~\ref{tab:hardware} compares the target error and deviation from the noiseless curve.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Week 3 hardware validation of the frozen one-qubit L=3 model.}
+\label{tab:hardware}
+\begin{tabularx}{\textwidth}{lrrr}
+\toprule
+Execution & MSE to target & MAE to target & MAE to noiseless \\
+\midrule
+Noiseless statevector & $3.68\times10^{-6}$ & 0.0017 & 0.0000 \\
+Aer finite-shot & 0.000923 & 0.0241 & 0.0235 \\
+IBM hardware & 0.000839 & 0.0222 & 0.0226 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{week3_hardware_curve_comparison.png}
+\caption{Noiseless, Aer finite-shot, and IBM hardware predictions for the frozen model.}
+\label{fig:hardware}
+\end{figure}
+
+The IBM hardware curve follows the noiseless model closely at the measured scale, while finite-shot fluctuations produce visible deviations. The result validates the end-to-end execution path, not a claim of quantum advantage.
+
+\section{Discussion}
+Three conclusions emerge. First, representation matters: the high-order Fourier baseline is almost exact for a target deliberately expressed in the same Fourier language, while generic models and compact VQCs face an approximation problem. Second, re-uploading and entanglement help only when paired with a compatible encoding and trainable structure. The best VQC is not the model with the smallest or largest parameter count by default; it is the amplitude-style, strongly-entangling configuration at the largest tested depth. Third, noise must be separated from expressivity. Aer results and the IBM run quantify finite-shot and hardware deviations, but they do not change the underlying spectral support analysis.
+
+The results also illustrate why fair comparisons require matched data, explicit parameter counts, held-out evaluation, and fixed seeds. Reporting only the best initialization or only the deepest circuit would hide the optimization variance visible in the Week 1 and Week 2 sweeps.
+
+\section{Limitations and threats to validity}
+\begin{itemize}
+\item The final VQC sweep uses 512 training and 512 test examples from the larger common dataset; the classical models use all 20,000/5,000 examples. This is a computational design choice, not a matched-data claim.
+\item The two-qubit circuits are classically simulable. The study makes no quantum-advantage claim.
+\item The parameter-shift sweep uses seven Adam steps per model in the final architecture comparison. More optimization could improve individual VQCs and alter the ranking.
+\item The amplitude-style encoding is a compact two-feature map, not a general amplitude-loading routine for arbitrary high-dimensional vectors.
+\item The IBM advancement workload completed on the platform, but its raw counts were not recovered with the credential available for that run. No metrics are inferred from the status-only record.
+\item Noise models are simplified depolarizing channels and do not replace device-specific calibration, drift, readout mitigation, or transpilation studies.
+\end{itemize}
+
+\section{Reproducibility and data availability}
+The repository contains the original Week 1--3 notebooks, advancement notebooks, generated arrays, CSV tables, JSON configurations, figures, reports, and the complete submission archive. The final study notebook is \texttt{25280103\_QML\_Classical\_VQC\_Complete\_Study.ipynb}; its outputs are in \texttt{outputs/classical\_vqc\_complete/}. The hardware credentials are intentionally absent. The GitHub repository and tagged release identify the exact source snapshot used for this paper.
+
+\section{Conclusion}
+This paper presents a complete, reproducible investigation of data re-uploading and Fourier structure in QNNs. The controlled targets make the main mechanism visible: classical Fourier features provide a near-exact reference, while VQCs trade frequency access, trainability, entanglement, and noise sensitivity. Across the complete sweep, encoding and circuit structure matter as much as layer count. The IBM execution demonstrates that a frozen compact QNN can be evaluated on current hardware and compared against a noiseless reference. Future work should repeat the best configurations with longer optimization, device-aware noise models, readout mitigation, and a larger hardware workload with recoverable raw counts.
+
+\section*{Acknowledgements}
+The author thanks the course instructors and project supervisors for guidance on quantum machine learning, reproducibility, and IBM Quantum execution.
+
+\bibliographystyle{plain}
+\bibliography{final_paper_25280103}
+\end{document}
