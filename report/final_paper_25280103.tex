@@ -1,5 +1,5 @@
 % Final paper for Project 9
-\documentclass[11pt,a4paper]{article}
+\documentclass[11pt,a4paper,twocolumn]{article}
 \usepackage[a4paper,margin=1in,headheight=15pt]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{microtype}
@@ -17,6 +17,11 @@
 \usepackage{titlesec}
 \usepackage{abstract}
 \usepackage{lastpage}
+\setlength{\columnsep}{0.28in}
+\raggedbottom
+% Use full-width floats throughout the two-column paper for readable tables and figures.
+\renewenvironment{table}[1][]{\begin{table*}[t]}{\end{table*}}
+\renewenvironment{figure}[1][]{\begin{figure*}[t]}{\end{figure*}}
 
 \definecolor{navy}{HTML}{123B5D}
 \definecolor{teal}{HTML}{1E6B78}
@@ -67,11 +72,13 @@ This study treats Fourier support and predictive error as separate measurements.
 
 \section{Problem definition and hypotheses}
 The primary regression target is a periodic two-dimensional function,
+{\small
 \begin{align}
-f(x_1,x_2) ={}& 0.24\sin x_1 + 0.20\cos(2x_2) + 0.16\sin(x_1-x_2) \nonumber\\
-&+0.14\cos(3x_1+2x_2)+0.12\sin(2x_1-x_2) \nonumber\\
-&+0.08\cos(4x_2)+0.06\sin(3x_1-2x_2),
-\end{align}
+f(x_1,x_2) ={}& 0.24\sin x_1 + 0.20\cos(2x_2) \nonumber\\
+&+0.16\sin(x_1-x_2)+0.14\cos(3x_1+2x_2) \nonumber\\
+&+0.12\sin(2x_1-x_2)+0.08\cos(4x_2) \nonumber\\
+&+0.06\sin(3x_1-2x_2),
+\end{align}}
 with $(x_1,x_2)\in[-\pi,\pi)^2$. Earlier Week 1 experiments also use the one-dimensional target $0.5\cos x+0.3\sin(2x)+0.2\cos(3x)$, while Week 2 includes the original two-dimensional target and a balanced two-spiral classification task.
 
 We test four hypotheses:
@@ -179,7 +186,7 @@ For the spiral task, the Fourier logistic baseline is stronger than the small QN
 \small
 \caption{Five-fold two-spiral classification results from the Week 2 simulator study.}
 \label{tab:spiral}
-\begin{tabularx}{\textwidth}{lrrrr}
+\begin{tabularx}{\textwidth}{Xrrrr}
 \toprule
 Model & Parameters & Accuracy & SD & Macro-F1 \\
 \midrule
@@ -351,11 +358,140 @@ The results also illustrate why fair comparisons require matched data, explicit 
 \end{itemize}
 
 \section{Reproducibility and data availability}
-The repository contains the original Week 1--3 notebooks, advancement notebooks, generated arrays, CSV tables, JSON configurations, figures, reports, and the complete submission archive. The final study notebook is \texttt{25280103\_QML\_Classical\_VQC\_Complete\_Study.ipynb}; its outputs are in \texttt{outputs/classical\_vqc\_complete/}. The hardware credentials are intentionally absent. The GitHub repository and tagged release identify the exact source snapshot used for this paper.
+The repository contains the original Week 1--3 notebooks, advancement notebooks, generated arrays, CSV tables, JSON configurations, figures, reports, and the complete submission archive. The final complete-study notebook and its outputs are in \texttt{notebooks/} and \texttt{outputs/classical\_vqc\_complete/}. The hardware credentials are intentionally absent. The GitHub repository and tagged release identify the exact source snapshot used for this paper.
 
 \section{Conclusion}
 This paper presents a complete, reproducible investigation of data re-uploading and Fourier structure in QNNs. The controlled targets make the main mechanism visible: classical Fourier features provide a near-exact reference, while VQCs trade frequency access, trainability, entanglement, and noise sensitivity. Across the complete sweep, encoding and circuit structure matter as much as layer count. The IBM execution demonstrates that a frozen compact QNN can be evaluated on current hardware and compared against a noiseless reference. Future work should repeat the best configurations with longer optimization, device-aware noise models, readout mitigation, and a larger hardware workload with recoverable raw counts.
 
+\appendix
+\section{Complete cross-week result record}
+The main text reports the results needed to compare the hypotheses without overwhelming the narrative. This appendix makes the cross-week coverage explicit. Every row in the tracked Week 1 and Week 2 summary CSVs and the Week 3 hardware summary is reproduced below; the complete 120-model VQC sweep and 14-condition gate ablation are preserved in their machine-readable CSV files and are summarized in Tables~\ref{tab:classical}--\ref{tab:gates}. Raw predictions, spectra, counts, parameters, configurations, and figures remain in the repository archive.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Machine-readable result coverage used by this paper.}
+\label{tab:coverage}
+\begin{tabularx}{\textwidth}{lXr}
+\toprule
+Stage & Included result records & Rows \\
+\midrule
+Week 1 baseline & regression baselines; spiral baselines; five initialization runs; spectrum checks & 21 \\
+Week 1 advancement & layer summary, layer sweep, finite-shot repeats, gate-axis ablation, resources & 66 \\
+Week 2 & 2D layer summary, ablations, noise summary/repeats, spiral folds, resources & 87 \\
+Week 3 & hardware summary, 64-point predictions, counts, backend/job metadata & 69 \\
+Final study & 3 classical models, 120 VQCs, 14 gate conditions, resource table & 149 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Complete Week 1 classical reference rows. Regression entries report dense-grid MSE; classification entries report five-fold accuracy and macro-F1.}
+\label{tab:appendixw1classical}
+\begin{tabularx}{\textwidth}{lXrrr}
+\toprule
+Task & Model & Parameters & MSE/accuracy & Macro-F1 \\
+\midrule
+1D regression & Fourier linear, $K\leq3$ & 7 & $4.89\times10^{-32}$ & -- \\
+1D regression & MLP 1--2--1 & 7 & 0.02684 & -- \\
+2D regression & Fourier linear, $|k_j|\leq3$ & 49 & $3.30\times10^{-31}$ & -- \\
+2D regression & MLP 2--12--1 & 49 & $9.58\times10^{-5}$ & -- \\
+Spiral classification & Fourier logistic, $K\leq4$ & 81 & 0.9895 & 0.9895 \\
+Spiral classification & MLP 2--5--1 & 21 & 0.6230 & 0.6212 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{All Week 1 advancement layer-summary rows. Values are mean grid MSE $\pm$ seed SD.}
+\label{tab:appendixw1}
+\begin{tabularx}{\textwidth}{lrrrr}
+\toprule
+Target & $L$ & Parameters & QNN MSE $\pm$ SD & Fourier MSE \\
+\midrule
+high harmonic & 1 & 2 & 0.05127 $\pm$ 0.00000 & 0.05127 \\
+high harmonic & 2 & 4 & 0.11847 $\pm$ 0.00244 & 0.05337 \\
+high harmonic & 3 & 6 & 0.08128 $\pm$ 0.05539 & 0.05536 \\
+high harmonic & 4 & 8 & 0.04310 $\pm$ 0.00839 & 0.02050 \\
+high harmonic & 5 & 10 & 0.03215 $\pm$ 0.00896 & 0.02096 \\
+high harmonic & 6 & 12 & 0.01002 $\pm$ 0.00784 & $1.58\times10^{-31}$ \\
+week1 original & 1 & 2 & 0.06593 $\pm$ 0.00000 & 0.06593 \\
+week1 original & 2 & 4 & 0.14657 $\pm$ 0.00037 & 0.02093 \\
+week1 original & 3 & 6 & 0.01498 $\pm$ 0.00000 & $2.76\times10^{-31}$ \\
+week1 original & 4 & 8 & 0.00804 $\pm$ 0.00757 & $3.48\times10^{-31}$ \\
+week1 original & 5 & 10 & 0.00172 $\pm$ 0.00143 & $1.76\times10^{-31}$ \\
+week1 original & 6 & 12 & 0.00138 $\pm$ 0.00125 & $5.94\times10^{-31}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{All Week 2 two-dimensional layer-summary rows.}
+\label{tab:appendixw2}
+\begin{tabularx}{\textwidth}{llrrr}
+\toprule
+Layout & $L$ & Parameters & Grid MSE $\pm$ SD & Mixed mode \\
+\midrule
+parallel & 1 & 2 & 0.17016 $\pm$ 0.00000 & $2.08\times10^{-18}$ \\
+parallel & 2 & 4 & 0.17002 $\pm$ 0.00000 & $2.66\times10^{-18}$ \\
+parallel & 3 & 6 & 0.15862 $\pm$ 0.01260 & 0.23640 \\
+parallel & 4 & 8 & 0.11663 $\pm$ 0.00336 & 0.20922 \\
+parallel & 5 & 10 & 0.07879 $\pm$ 0.01036 & 0.16358 \\
+parallel & 6 & 12 & 0.06726 $\pm$ 0.00611 & 0.17662 \\
+serial & 1 & 2 & 0.42033 $\pm$ 0.00013 & 0.49967 \\
+serial & 2 & 4 & 0.25825 $\pm$ 0.04095 & 0.04812 \\
+serial & 3 & 6 & 0.17157 $\pm$ 0.02483 & 0.28669 \\
+serial & 4 & 8 & 0.17696 $\pm$ 0.06210 & 0.22429 \\
+serial & 5 & 10 & 0.12741 $\pm$ 0.01834 & 0.21977 \\
+serial & 6 & 12 & 0.15618 $\pm$ 0.02590 & 0.24494 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{All Week 2 depolarizing finite-shot summary rows. Each row aggregates five repeats.}
+\label{tab:appendixnoise}
+\begin{tabularx}{\textwidth}{llrrr}
+\toprule
+Layout & $p$ & Grid MSE & MSE to noiseless & Absolute bias \\
+\midrule
+parallel & 0.000 & 0.16817 & 0.000954 & 0.02488 \\
+parallel & 0.001 & 0.17003 & 0.000989 & 0.02585 \\
+parallel & 0.005 & 0.16831 & 0.001104 & 0.02671 \\
+parallel & 0.010 & 0.16641 & 0.001518 & 0.03119 \\
+serial & 0.000 & 0.30534 & 0.000749 & 0.02156 \\
+serial & 0.001 & 0.30036 & 0.000787 & 0.02222 \\
+serial & 0.005 & 0.28375 & 0.001567 & 0.03326 \\
+serial & 0.010 & 0.26677 & 0.003717 & 0.05127 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Complete Week 3 hardware summary, including signed errors.}
+\label{tab:appendixhardware}
+\begin{tabularx}{\textwidth}{lrrrr}
+\toprule
+Execution & MSE target & MAE target & MSE noiseless & MAE noiseless \\
+\midrule
+Noiseless statevector & $3.68\times10^{-6}$ & 0.001684 & 0.000000 & 0.000000 \\
+Aer finite-shot & 0.000923 & 0.024137 & 0.000889 & 0.023471 \\
+IBM hardware & 0.000839 & 0.022178 & 0.000854 & 0.022583 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
 \section*{Acknowledgements}
 The author thanks the course instructors and project supervisors for guidance on quantum machine learning, reproducibility, and IBM Quantum execution.
 
