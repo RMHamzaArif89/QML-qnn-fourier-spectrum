@@ -1,0 +1,27 @@
+{
+  "project": "Project 9: Data re-uploading and the Fourier spectrum of QNNs",
+  "week": "2 advancement",
+  "student": "Rana Muhammad Hamza",
+  "roll_number": "25280103",
+  "methods": [
+    "random Fourier features + ridge",
+    "polynomial degree-3 ridge",
+    "input-scale sensitivity and spectral energy",
+    "two-qubit quantum fidelity kernel SVM",
+    "zero-noise extrapolation on Qiskit Aer"
+  ],
+  "prior_outputs_reused": [
+    "outputs/week1/week1_inputs_and_fixed_folds.npz",
+    "outputs/week2/week2_2d_predictions_and_parameters.npz"
+  ],
+  "seed": 42,
+  "quantum_kernel_subset": 400,
+  "zne_noise_scales": [
+    0.5,
+    1.0,
+    2.0
+  ],
+  "zne_base_probability": 0.005,
+  "notebook_execution": "complete",
+  "hardware_execution": false
+}

@@ -1,0 +1,4 @@
+method,feature_count,grid_mse,train_mse
+integer Fourier |k_j|<=3,49,1.6786044308599065e-23,1.6305963751159785e-23
+random Fourier features + ridge,257,8.085908000211047e-07,4.754176308638008e-07
+polynomial degree-3 + ridge,10,0.0629658052454222,0.062492031714857954

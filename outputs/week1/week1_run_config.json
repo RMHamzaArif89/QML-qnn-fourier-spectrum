@@ -18,16 +18,8 @@
   "first_qnn": {
     "simulator": "exact NumPy statevector",
     "qubits": 1,
-    "layers_compared": [
-      1,
-      2,
-      3
-    ],
-    "trainable_angles_by_layer": {
-      "1": 2,
-      "2": 4,
-      "3": 6
-    },
+    "layers": 3,
+    "trainable_angles": 6,
     "initialization_seeds": [
       0,
       1,

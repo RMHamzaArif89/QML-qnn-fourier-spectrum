@@ -1,0 +1,3 @@
+repeat,noise_scale,base_probability,probability_used,shots_per_point,evaluation_points,mse_to_target,mse_to_noiseless_reference,method
+0,0.0,0.005,0.0,256,64,0.15195388338081073,0.004123189010292917,linear ZNE intercept
+1,0.0,0.005,0.0,256,64,0.16398453331655807,0.004070672882193094,linear ZNE intercept

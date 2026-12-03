@@ -1,0 +1,9 @@
+{
+  "comparison": "RFF minus integer Fourier grid squared error",
+  "mean_difference": 8.085908000211047e-07,
+  "bootstrap_mean": 8.048091521816464e-07,
+  "ci95_low": 7.0449106141153e-07,
+  "ci95_high": 9.184408726314477e-07,
+  "bootstrap_replicates": 300,
+  "seed": 744
+}
