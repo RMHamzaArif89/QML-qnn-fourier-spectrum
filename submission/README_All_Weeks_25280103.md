@@ -29,6 +29,8 @@ Separate package archives are also provided:
 - `25280103_Week3_Submission.zip`
 - `25280103_Week3_Advancement_Submission.zip`
 - `25280103_Complete_Classical_VQC_Study.zip`
+- `25280103_Weeks_1_2_3_Submission.zip` — combined original Week 1-3 tasks.
+- `25280103_Weeks_1_2_3_Advancements.zip` — combined Week 1-3 advancement tasks.
 
 The Week 2 advancement uses additional classical features, input-scale spectral diagnostics, a quantum-fidelity-kernel classifier, and Qiskit Aer zero-noise extrapolation. The Week 3 advancement contains the cross-week IBM Quantum validation plan and platform evidence. IBM credentials are not included.
 
