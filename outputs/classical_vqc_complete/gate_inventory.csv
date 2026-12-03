@@ -1,0 +1,14 @@
+gate,implemented,used_in_main_sweep,tested_in_gate_ablation
+rx,True,True,True
+ry,True,True,True
+rz,True,True,True
+h,True,True,True
+x,True,False,True
+y,True,False,True
+z,True,False,True
+s,True,True,True
+t,True,True,True
+sx,True,True,True
+cx,True,True,True
+cz,True,True,True
+swap,True,True,True

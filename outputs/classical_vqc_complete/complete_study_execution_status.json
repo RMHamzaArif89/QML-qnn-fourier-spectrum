@@ -1,0 +1,8 @@
+{
+  "stage": "complete",
+  "classical_models": 3,
+  "vqc_models": 120,
+  "gate_ablation_models": 14,
+  "notebook_errors": 0,
+  "completed_utc": "2026-12-03T14:48:00.216705+00:00"
+}

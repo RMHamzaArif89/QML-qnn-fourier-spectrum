@@ -1,0 +1,56 @@
+{
+  "project": "Project 9: Data re-uploading and the Fourier spectrum of QNNs",
+  "study": "Complete classical and VQC model/structure comparison",
+  "student": "Rana Muhammad Hamza",
+  "roll_number": "25280103",
+  "classical_train_examples": 20000,
+  "classical_test_examples": 5000,
+  "qml_train_examples": 512,
+  "qml_test_examples": 512,
+  "classical_models": [
+    "high_order_fourier_ridge",
+    "deep_mlp_256_128_64",
+    "random_forest_120x_depth18"
+  ],
+  "vqc_encodings": [
+    "rx_rz",
+    "ry_ry",
+    "phase_h",
+    "amplitude_style"
+  ],
+  "vqc_structures": [
+    "hardware_efficient",
+    "strongly_entangling",
+    "phase_heavy"
+  ],
+  "vqc_layers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "gate_library": [
+    "rx",
+    "ry",
+    "rz",
+    "h",
+    "x",
+    "y",
+    "z",
+    "s",
+    "t",
+    "sx",
+    "cx",
+    "cz",
+    "swap"
+  ],
+  "optimizer": "Adam with parameter-shift gradients",
+  "vqc_steps": 7,
+  "hardware_execution": false
+}

@@ -1,0 +1,4 @@
+encoding,structure,layers,reuploading_repetitions,trainable_parameters,train_mse,test_mse,test_mae,test_r2,optimizer_steps,train_examples,test_examples
+amplitude_style,strongly_entangling,10,10,60,0.0406896167023401,0.0420753455036938,0.1626872667754921,0.434532243937487,7,512,512
+amplitude_style,hardware_efficient,9,9,36,0.062910402536305,0.0696192897274922,0.2130953874130904,0.0643579257735418,7,512,512
+amplitude_style,phase_heavy,10,10,40,0.1032092399371505,0.1024916391515993,0.2569145198526631,-0.3774270065384411,7,512,512
